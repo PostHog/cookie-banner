@@ -1,47 +1,38 @@
-# Cookie Banner - BETA
-Cookie banner which you can use with PostHog and other tools, the banner will activate services in specific cookie types (aligned with GDPR), when a user accepts them. If a user hits the reject key, cookies will be purged.
+# Cookie Banner (unmaintained 2021 prototype)
 
-# How to configure
-It's simple, in your document head, include cookiebanner.js and then activate it as below, only include functions for the types of cookies you track.
+> [!WARNING]
+> This is an old prototype, not a PostHog product. The code in `src/cookiebanner.js` has not changed since December 2021. PostHog does not maintain it, support it, or plan to release it. Do not use it in production. Do not expect a GA version.
 
-```html
-<script src="https://cdn.jsdelivr.net/gh/PostHog/cookie-banner@main/public/cookiebanner.min.js"></script>
-```
+This repository stays public for reference only. See the supported options below.
 
-It's essential that you include a link to a cookie policy which explains clearly what your cookies do.
+## Use cookieless mode in posthog-js
+
+PostHog can run without cookies. Set `cookieless_mode` when you initialize posthog-js. The `on_reject` value uses cookieless tracking until the user accepts cookies:
 
 ```javascript
-cookieBanner.activate({
-        preferences: () => {
-            //Insert your preferences tracking code here
-        },
-        statistics: () => {
-            //Insert your statistics tracking code here
-            // e.g. posthog init
-        },  
-        marketing: () => {
-            //Insert your marketing tracking code here
-            // e.g. Facebook Pixel
-        },
-        cookiePolicyURL: "" //your cookie policy URL
-});
-````
-
-It's also essential that you give users the option to opt out, do to this just add an element with `id="cookiebanner_update_preferences"` and when someone clicks on it it will launch the cookie banner again.
-
-```html
-<a href="#" id="cookiebanner_update_preferences">
-    Update cookie preferences
-</a>
+posthog.init('<ph_project_api_key>', {
+    api_host: '<ph_client_api_host>',
+    cookieless_mode: 'on_reject',
+})
 ```
-Now you're ready to go
 
-## How does it look?
-We've gone for simplicty here:
-![image](https://user-images.githubusercontent.com/85295485/147352459-804e08ea-a2ff-45bc-9512-c821bc80b3c9.png)
+Read the [cookieless tracking tutorial](https://posthog.com/tutorials/cookieless-tracking) for the full setup.
 
-## Caveats
-* When someone changes their cookie preferences to remove only one type of cookies, all cookies will be purged (since we don't now which cookie belongs to which category)
-* When all cookies are removed, some essential cookies make also be removed
-* HTTPOnly cookies cannot be removed when clicking reject
-* It's not been tested well on mobile so some layout issues may exist
+## Build a cookie banner in your framework
+
+To show a consent banner and gate PostHog behind it, follow the tutorial for your framework:
+
+* [React](https://posthog.com/tutorials/react-cookie-banner)
+* [Next.js](https://posthog.com/tutorials/nextjs-cookie-banner)
+* [Vue](https://posthog.com/tutorials/vue-cookie-banner)
+
+## Why this repository still exists
+
+The prototype had serious problems that PostHog never fixed:
+
+* It removes every cookie when a user rejects one cookie category, because it cannot tell which cookie belongs to which category.
+* It can remove essential cookies.
+* It cannot remove HTTPOnly cookies.
+* It was not tested on mobile.
+
+These problems make the prototype unsafe for GDPR consent. Use the supported options above instead.
